@@ -1,0 +1,249 @@
+
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار الدراسات الاجتماعية</title>
+
+<style>
+body{font-family:Tahoma,Arial;background:#f7f7f9;margin:0;padding:0}
+.container{max-width:900px;margin:auto;padding:15px}
+.card{background:#b5eaaa;border-radius:12px;padding:20px;box-shadow:0 4px 10px rgba(0,0,0,.1)}
+h1,h2{text-align:center;color:#0d47a1}
+.hidden{display:none}
+#timer{text-align:center;font-size:18px;color:#d32f2f;margin-bottom:15px}
+
+.question{
+ margin-bottom:20px;
+ border:2px solid #e0e0e0;
+ border-radius:12px;
+ padding:15px;
+ background:#f5f5f5
+}
+
+.options ul{list-style-type:disc;padding-right:20px}
+
+/* ✅ مسافة مريحة بين الإجابات */
+.options li{
+ margin:15px 0;
+ padding:14px 12px;
+ border-radius:8px;
+ background:#e3f2fd;
+ cursor:pointer;
+ line-height:1.8
+}
+
+.options input{
+ margin-left:10px;
+ transform:scale(1.2)
+}
+
+.correct{background:#c8e6c9 !important}
+.wrong{background:#ffcdd2 !important}
+
+button{
+ padding:12px 20px;
+ border:none;
+ border-radius:8px;
+ background:#1976d2;
+ color:#fff;
+ font-size:16px;
+ cursor:pointer;
+ margin-top:10px
+}
+
+button:disabled{background:#aaa}
+
+@media(max-width:768px){
+ body{font-size:18px}
+ button{width:100%;font-size:18px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div id="start" class="card">
+<h1> اختبار الدراسات الاجتماعية للصف الثاني الاعدادي الترم الاول </h1>
+<p style="text-align:center"> 56 سؤال – الصف الثاني الإعدادي</p>
+<button onclick="startQuiz()">ابدأ الاختبار</button>
+</div>
+
+<div id="quiz" class="card hidden">
+<div id="timer"></div>
+<div id="quizForm"></div>
+<button id="finishBtn" onclick="finishQuiz()">إنهاء الاختبار</button>
+</div>
+
+<div id="result" class="card hidden">
+<h2>النتيجة النهائية</h2>
+<p id="score"></p>
+<p id="percent"></p>
+<p id="message"></p>
+<button onclick="restartQuiz()">إعادة الاختبار</button>
+</div>
+
+</div>
+
+<script>
+const questions = [ { q: 'تقع مصر فلكيًا بين دائرتي عرض:', options: ['22 و32 شمالًا','30 و40 شمالًا','10 و20 شمالًا'], answer:0 },
+  { q: 'أكبر قارات العالم مساحة هي:', options: ['إفريقيا','آسيا','أوروبا'], answer:1 },
+  { q: 'أهم مصادر مياه مصر هي:', options: ['الأمطار','نهر النيل','المياه الجوفية'], answer:1 },
+  { q: 'عدد فروع نهر النيل في الدلتا:', options: ['فرعان','3 فروع','4 فروع'], answer:0 },
+  { q: 'السطح السائد في مصر هو:', options: ['الهضاب','الجبال','السهول'], answer:0 },
+  { q: 'أعلى قمة جبلية في مصر هي:', options: ['سانت كاترين','المقطم','الحلال'], answer:0 },
+  { q: 'تقع شبه جزيرة سيناء في:', options: ['آسيا','إفريقيا','أوروبا'], answer:0 },
+  { q: 'يصب نهر النيل في:', options: ['البحر الأحمر','البحر المتوسط','المحيط الأطلسي'], answer:1 },
+  { q: 'أكثر محافظات مصر سكانًا:', options: ['الجيزة','القاهرة','الإسكندرية'], answer:1 },
+  { q: 'النشاط الأساسي لسكان الريف هو:', options: ['الصناعة','الزراعة','التجارة'], answer:1 },
+  { q: 'النشاط الأساسي لسكان المدن هو:', options: ['الرعي','الصناعة والخدمات','الزراعة'], answer:1 },
+  { q: 'تعد الزراعة من الأنشطة:', options: ['الأولية','الثانوية','الخدمية'], answer:0 },
+  { q: 'تدخل الصناعة ضمن الأنشطة:', options: ['الأولية','الثانوية','الخدمية'], answer:1 },
+  { q: 'من المحاصيل الغذائية في مصر:', options: ['القطن','القمح','الكتان'], answer:1 },
+  { q: 'يعد القطن محصولًا:', options: ['غذائيًا','صناعيًا','فاكهيًا'], answer:1 },
+  { q: 'من الصناعات المصرية:', options: ['صناعة الغزل والنسيج','صناعة السيارات فقط','صناعة الطائرات'], answer:0 },
+  { q: 'تعد السياحة من الأنشطة:', options: ['الأولية','الخدمية','الثانوية'], answer:1 },
+  { q: 'من أنواع السياحة في مصر:', options: ['العلاجية','الفضائية','الجليدية'], answer:0 },
+  { q: 'تساعد السياحة على:', options: ['زيادة الدخل','نقص السكان','تدمير الآثار'], answer:0 },
+  { q: 'تربط وسائل النقل بين:', options: ['الدول فقط','أماكن الإنتاج والاستهلاك','الجبال'], answer:1 },
+  { q: 'أشهر أنهار مصر:', options: ['النيل','الأمازون','الدانوب'], answer:0 },
+  { q: 'مناخ مصر:', options: ['مداري','صحراوي','متوسطي'], answer:1 },
+  { q: 'تعد الواحات من المناطق:', options: ['الرطبة','الجافة','المعتدلة'], answer:1 },
+  { q: 'الغطاء النباتي في مصر:', options: ['كثيف','متوسط','نادر'], answer:2 },
+  { q: 'أهم مدن مصر الصناعية:', options: ['الإسكندرية','حلوان','دمياط'], answer:1 },
+  { q: 'مصر تطل على البحار:', options: ['1','2','3'], answer:1 },
+  { q: 'من الأنشطة الاقتصادية في مصر:', options: ['الزراعة','الصناعة','الخدمات'], answer:0 },
+  { q: 'أشهر بحيرة في مصر:', options: ['البحيرة المرة','المنزلة','ناصر'], answer:2 },
+  { q: 'المحاصيل الصيفية:', options: ['القمح','الذرة','الشعير'], answer:1 },
+  { q: 'المحاصيل الشتوية:', options: ['القمح','الذرة','القطن'], answer:0 },
+  { q: 'أكبر ميناء في مصر:', options: ['الإسكندرية','دمياط','بور سعيد'], answer:0 },
+  { q: 'أهم المناطق السياحية في مصر:', options: ['الأقصر وأسوان','الجيزة فقط','الشرقية'], answer:0 },
+  { q: 'المحافظات الحدودية:', options: ['شمالية فقط','جنوبية فقط','شمالية وجنوبية'], answer:2 },
+  { q: 'الزراعة تعتمد على:', options: ['الأمطار فقط','الري فقط','الأمطار والري'], answer:2 },
+  { q: 'أشهر محاصيل القمح في مصر:', options: ['القمح الشامي','القمح المصري','القمح الأوروبي'], answer:1 },
+  { q: 'أكبر صحراء في مصر:', options: ['الصحراء الغربية','الصحراء الشرقية','صحراء سيناء'], answer:0 },
+  { q: 'أشهر بحيرات مصر:', options: ['البحيرة المرة','البحيرة المنزلة','بحيرة ناصر'], answer:2 },
+  { q: 'مصر بلد:', options: ['أفريقي','آسيوي','أوروبي'], answer:0 },
+  { q: 'أهم الموارد الطبيعية في مصر:', options: ['الذهب والنحاس','النفط والفوسفات','الفحم فقط'], answer:1 },
+  { q: 'مناخ السواحل الشمالية:', options: ['متوسطي','صحراوي','مداري'], answer:0 },
+  { q: 'تكثر فيه الأمطار:', options: ['الوجه البحري','الصحراء الغربية','سيناء'], answer:0 },
+  { q: 'أشهر أنهار مصر:', options: ['النيل','الأمازون','الدانوب'], answer:0 },
+  { q: 'أهم المدن السياحية:', options: ['الأقصر وأسوان','حلوان','الجيزة فقط'], answer:0 },
+  { q: 'من الأنشطة الاقتصادية:', options: ['الصناعة','الخدمات','الزراعة'], answer:2 },
+  { q: 'أهم الصناعات في مصر:', options: ['الغزل والنسيج','الحديد والصلب','البتروكيماويات'], answer:0 },
+  { q: 'المناطق الزراعية:', options: ['الدلتا','الواحات','الصحراء الشرقية'], answer:0 },
+  { q: 'أكبر مدينة في مصر:', options: ['القاهرة','الإسكندرية','الجيزة'], answer:0 },
+  { q: 'أهم الموارد المائية:', options: ['نهر النيل','الأنهار الجبلية','الينابيع فقط'], answer:0 },
+  { q: 'الاقتصاد المصري يعتمد على:', options: ['الزراعة','الصناعة','الخدمات'], answer:2 },
+  { q: 'المحاصيل الصيفية:', options: ['الذرة','القمح','الشعير'], answer:0 },
+  { q: 'المحاصيل الشتوية:', options: ['القمح','الذرة','الشعير'], answer:0 },
+  { q: 'أشهر الصناعات:', options: ['النسيج','السيارات','الحديد'], answer:0 },
+  { q: 'الوجه البحري يشمل:', options: ['الدلتا','الواحات','الجبال'], answer:0 },
+  { q: 'مصر تتميز بـ:', options: ['الصحاري','الجبال','الغابات'], answer:0 },
+  { q: 'النشاط السياحي في مصر يعتمد على:', options: ['الآثار','المصانع','المزارع'], answer:0 },
+  { q: 'المدن الصناعية في مصر:', options: ['حلوان','الإسكندرية','الجيزة'], answer:0 }
+];
+
+let userAnswers=[];
+let time=1800;
+let timer;
+
+function startQuiz(){
+ document.getElementById('start').classList.add('hidden');
+ document.getElementById('quiz').classList.remove('hidden');
+ userAnswers=Array(questions.length).fill(null);
+ renderQuestions();
+ startTimer();
+}
+
+function renderQuestions(){
+ const form=document.getElementById('quizForm');
+ form.innerHTML='';
+ questions.forEach((q,i)=>{
+  const div=document.createElement('div');
+  div.className='question';
+  div.innerHTML=`<p><strong>${i+1}- ${q.q}</strong></p>`;
+  const ul=document.createElement('ul');
+  q.options.forEach((op,idx)=>{
+   const li=document.createElement('li');
+   li.innerHTML=
+    `<input type="radio" name="q${i}" value="${idx}"
+      onchange="selectAnswer(${i},${idx})"> ${op}`;
+   ul.appendChild(li);
+  });
+  const optDiv=document.createElement('div');
+  optDiv.className='options';
+  optDiv.appendChild(ul);
+  div.appendChild(optDiv);
+  form.appendChild(div);
+ });
+}
+
+function selectAnswer(i,v){
+ userAnswers[i]=v;
+}
+
+function allAnswered(){
+ return userAnswers.every(a=>a!==null);
+}
+
+function finishQuiz(){
+ if(!allAnswered()){
+  alert('⚠️ يجب الإجابة على جميع الأسئلة قبل إنهاء الاختبار');
+  return;
+ }
+
+ clearInterval(timer);
+ document.getElementById('quiz').classList.add('hidden');
+ document.getElementById('result').classList.remove('hidden');
+
+ let correct=0;
+ questions.forEach((q,i)=>{
+  if(userAnswers[i]===q.answer) correct++;
+ });
+
+ const percent=Math.round((correct/questions.length)*100);
+ document.getElementById('score').innerText=
+  `الإجابات الصحيحة: ${correct} من ${questions.length}`;
+ document.getElementById('percent').innerText=`النسبة: ${percent}%`;
+
+ let msg='';
+ if(percent>=90) msg='🌟 ممتاز جدًا';
+ else if(percent>=75) msg='👏 جيد جدًا';
+ else if(percent>=50) msg='👍 جيد';
+ else msg='💪 حاول مرة أخرى';
+
+ document.getElementById('message').innerText=msg;
+}
+
+function startTimer(){
+ updateTimer();
+ timer=setInterval(()=>{
+  time--;
+  updateTimer();
+  if(time<=0){
+   clearInterval(timer);
+   alert('⏰ انتهى الوقت، أكمل الإجابات ثم اضغط إنهاء الاختبار');
+  }
+ },1000);
+}
+
+function updateTimer(){
+ const m=Math.floor(time/60);
+ const s=time%60;
+ document.getElementById('timer').innerText=
+ `الوقت المتبقي: ${m}:${s.toString().padStart(2,'0')}`;
+}
+
+function restartQuiz(){
+ location.reload();
+}
+</script>
+
+</body>
+</html>
+
+
